@@ -1,26 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <link rel="stylesheet" href="assets/style.css">
     <title>Dashboard</title>
 </head>
+
 <body>
     <div class="container">
         <h2>User Dashboard</h2>
-        <img src="https://via.placeholder.com/100" id="profileImg" class="preview-img">
-        
+        <!-- <img src="https://via.placeholder.com/100" id="profileImg" class="preview-img"> -->
+        <div class="profile-pic-container">
+            <img src="uploads/default-user.png" id="profilePic" alt="Profile Picture" class="preview-img" style="width:150px; height:150px; border-radius:50%;">
+        </div>
         <input type="text" id="fullname" placeholder="Full Name">
         <input type="file" id="photo" accept="image/*">
-        
+
         <button onclick="upload()">Save Profile</button>
         <button onclick="logout()" style="background: #e74c3c; margin-top: 10px;">Logout</button>
     </div>
-    
+
 
     <script>
-        // Token check karein
-        if(!localStorage.getItem('token')) { window.location.href = 'index.html'; }
+        // 1. Pehle hi check karlo login hai ya nahi
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'index.html';
+        }
 
+        // 2. Profile Load karne ka function
+        async function loadProfile() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('api/profile_read.php', {
+                    headers: { 'Authorization': token }
+                });
+                const user = await res.json();
+
+                // Agar data mil gaya toh HTML mein set karein
+                if (user.full_name) {
+                    document.getElementById('fullname').value = user.full_name;
+                }
+                if (user.profile_pic) {
+                    // Photo ka path sahi set karein
+                    document.getElementById('profilePic').src = user.profile_pic + "?t=" + new Date().getTime();
+                }
+            } catch (e) {
+                console.log("Error loading profile");
+            }
+        }
+
+        // 3. Upload karne ka function
         async function upload() {
             let formData = new FormData();
             formData.append('full_name', document.getElementById('fullname').value);
@@ -31,16 +60,25 @@
                 headers: { 'Authorization': localStorage.getItem('token') },
                 body: formData
             });
+
             const result = await res.json();
-            alert(result.message);
-            // Refresh logic ya UI update yahan add kar sakte hain
+
+            if (result.status === 'success') {
+                alert("Profile Updated Successfully!");
+                window.location.reload(); // Nayi photo dikhane ke liye reload zaroori hai
+            } else {
+                alert("Update: " + result.message);
+            }
         }
 
         function logout() {
             localStorage.removeItem('token');
             window.location.href = 'index.html';
         }
+
+        // Page load hote hi data dikhao
+        window.onload = loadProfile;
     </script>
 </body>
-</html>
 
+</html>
