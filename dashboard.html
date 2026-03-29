@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="assets/style.css">
+    <title>Dashboard</title>
+</head>
+<body>
+    <div class="container">
+        <h2>User Dashboard</h2>
+        <img src="https://via.placeholder.com/100" id="profileImg" class="preview-img">
+        
+        <input type="text" id="fullname" placeholder="Full Name">
+        <input type="file" id="photo" accept="image/*">
+        
+        <button onclick="upload()">Save Profile</button>
+        <button onclick="logout()" style="background: #e74c3c; margin-top: 10px;">Logout</button>
+    </div>
+    
+
+    <script>
+        // Token check karein
+        if(!localStorage.getItem('token')) { window.location.href = 'index.html'; }
+
+        async function upload() {
+            let formData = new FormData();
+            formData.append('full_name', document.getElementById('fullname').value);
+            formData.append('photo', document.getElementById('photo').files[0]);
+
+            const res = await fetch('api/profile_update.php', {
+                method: 'POST',
+                headers: { 'Authorization': localStorage.getItem('token') },
+                body: formData
+            });
+            const result = await res.json();
+            alert(result.message);
+            // Refresh logic ya UI update yahan add kar sakte hain
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
+
